@@ -1,4 +1,4 @@
-import { defineConfig, envField, fontProviders } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 import remarkToc from "remark-toc";
@@ -10,17 +10,28 @@ import {
 } from "@shikijs/transformers";
 import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
+import mdx from "@astrojs/mdx";
 
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
   integrations: [
+    mdx(),
     sitemap({
       filter: page => SITE.showArchives || !page.endsWith("/archives"),
     }),
   ],
   markdown: {
-    remarkPlugins: [remarkToc, [remarkCollapse, { test: "Table of contents" }]],
+    remarkPlugins: [
+      [remarkToc, { heading: "目录|Table of contents" }],
+      [
+        remarkCollapse,
+        {
+          test: /^(目录|Table of contents)$/i,
+          summary: (str : string) => (str === "目录" ? "展开目录" : `Open ${str}`),
+        },
+      ],
+    ],
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
       themes: { light: "min-light", dark: "night-owl" },
@@ -59,15 +70,18 @@ export default defineConfig({
   },
   experimental: {
     preserveScriptOrder: true,
-    fonts: [
-      {
-        name: "Google Sans Code",
-        cssVariable: "--font-google-sans-code",
-        provider: fontProviders.google(),
-        fallbacks: ["monospace"],
-        weights: [300, 400, 500, 600, 700],
-        styles: ["normal", "italic"],
-      },
-    ],
+    // fonts: [
+    //   {
+    //     name: "Roboto",
+    //     cssVariable: "--font-roboto",
+    //     src: [
+    //       path: "/fr"
+    //     ],
+    //     provider: fontProviders.google(),
+    //     fallbacks: ["monospace"],
+    //     weights: [300, 400, 500, 600, 700],
+    //     styles: ["normal", "italic"],
+    //   },
+    // ],
   },
 });

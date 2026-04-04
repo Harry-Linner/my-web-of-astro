@@ -1,32 +1,21 @@
-async function loadGoogleFont(
-  font: string,
-  text: string,
-  weight: number
+import fs from "node:fs/promises";
+import path from "node:path";
+
+async function loadLocalFont(
+  fontPath: string
 ): Promise<ArrayBuffer> {
-  const API = `https://fonts.googleapis.com/css2?family=${font}:wght@${weight}&text=${encodeURIComponent(text)}`;
-
-  const css = await (
-    await fetch(API, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1",
-      },
-    })
-  ).text();
-
-  const resource = css.match(
-    /src: url\((.+?)\) format\('(opentype|truetype)'\)/
-  );
-
-  if (!resource) throw new Error("Failed to download dynamic font");
-
-  const res = await fetch(resource[1]);
-
-  if (!res.ok) {
-    throw new Error("Failed to download dynamic font. Status: " + res.status);
+  // 在构建时，字体文件在 public 目录
+  const fullPath = path.join(process.cwd(), "public", fontPath);
+  
+  try {
+    const buffer = await fs.readFile(fullPath);
+    const arrayBuffer = new ArrayBuffer(buffer.length);
+    const view = new Uint8Array(arrayBuffer);
+    view.set(buffer);
+    return arrayBuffer;
+  } catch (error) {
+    throw new Error(`Failed to load local font: ${fontPath}. Error: ${error}`);
   }
-
-  return res.arrayBuffer();
 }
 
 async function loadGoogleFonts(
@@ -34,24 +23,37 @@ async function loadGoogleFonts(
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
+  // 配置本地字体
   const fontsConfig = [
     {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
+      name: "LXGW WenKai",
+      path: "/fonts/LXGWWenKai-Regular.ttf",
       weight: 400,
       style: "normal",
     },
     {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
+      name: "LXGW WenKai",
+      path: "/fonts/LXGWWenKai-Medium.ttf",
+      weight: 700,
+      style: "bold",
+    },
+    {
+      name: "LXGW WenKai Mono",
+      path: "/fonts/LXGWWenKaiMono-Regular.ttf",
+      weight: 400,
+      style: "normal",
+    },
+    {
+      name: "LXGW WenKai Mono",
+      path: "/fonts/LXGWWenKaiMono-Medium.ttf",
       weight: 700,
       style: "bold",
     },
   ];
 
   const fonts = await Promise.all(
-    fontsConfig.map(async ({ name, font, weight, style }) => {
-      const data = await loadGoogleFont(font, text, weight);
+    fontsConfig.map(async ({ name, path, weight, style }) => {
+      const data = await loadLocalFont(path);
       return { name, data, weight, style };
     })
   );

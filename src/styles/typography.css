@@ -77,6 +77,18 @@
     blockquote {
       @apply border-s-accent/80 wrap-break-word opacity-80;
     }
+    
+    .quote-center {
+      @apply mx-auto my-10 max-w-2xl border-none text-center italic text-lg leading-8 opacity-90;
+    }
+
+    .quote-center p {
+      @apply my-0;
+    }
+
+    .quote-center cite {
+      @apply mt-4 block text-sm not-italic opacity-70;
+    }
 
     details {
       @apply inline-block cursor-pointer text-foreground select-none [&_p]:hidden [&_ul]:my-0!;

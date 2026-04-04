@@ -1,34 +1,34 @@
 {
   "Frontmatter": {
-    "scope": "markdown",
+    "scope": "markdown,mdx",
     "prefix": "frontmatter",
     "body": [
       "---",
-      "author: $1",
+      "author: ${1:HarryLinner}",
       "pubDatetime: $CURRENT_YEAR-$CURRENT_MONTH-${CURRENT_DATE}T$CURRENT_HOUR:$CURRENT_MINUTE:$CURRENT_SECOND.000$CURRENT_TIMEZONE_OFFSET",
-      "modDatetime: $3",
-      "title: $4",
-      "featured: ${5|false,true|}",
-      "draft: ${6|true,false|}",
+      "modDatetime: $2",
+      "title: ${3:${TM_FILENAME_BASE}}",
+      "featured: ${4|false,true|}",
+      "draft: ${5|true,false|}",
       "tags:",
-      "  - $7",
-      "description: $8",
+      "  - ${6:其他}",
+      "description: 这是一个简介",
       "---",
     ],
-    "description": "Adds the frontmatter block for the AstroPaper Blog post"
+    "description": "这是frontmatter"
   },
   "Blog Template": {
-    "scope": "markdown",
+    "scope": "markdown,mdx",
     "prefix": "template",
     "body": [
       "${1:frontmatter}",
       "",
-      "${2: Introductory Sentence}",
+      "这里是一句介绍",
       "",
-      "## Table of contents",
+      "## 目录",
       "",
-      "## ${3: heading 1}",
+      "## 小标题1",
     ],
-    "description": "Adds the template for the AstroPaper Blog post. You will need to trigger the snippet modal on the 'frontmatter' line to insert the other snipper."
+    "description": "这是template"
   }
 }
