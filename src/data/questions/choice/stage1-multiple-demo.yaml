@@ -1,0 +1,23 @@
+title: 进程状态判断
+description: 多选题示例，用于验证多选交互、错误反馈和解析弹窗。
+difficulty: medium
+tags:
+  - os
+  - stage1
+kind: choice
+mode: multiple
+question: 下列哪些属于常见的进程状态？
+options:
+  - id: A
+    text: 就绪
+    correct: true
+  - id: B
+    text: 阻塞
+    correct: true
+  - id: C
+    text: 回滚
+    correct: false
+  - id: D
+    text: 运行
+    correct: true
+explanation: 常见的进程状态通常包括就绪、运行和阻塞（等待）；“回滚”并不是常见的进程状态。

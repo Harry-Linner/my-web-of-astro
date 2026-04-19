@@ -27,6 +27,10 @@
       @apply text-foreground;
     }
 
+    > p {
+      text-indent: 2em;
+    }
+
     a {
       @apply wrap-break-word text-foreground decoration-dashed underline-offset-4 hover:text-accent focus-visible:no-underline;
     }

@@ -3,8 +3,10 @@
   "type": "module",
   "version": "5.5.1",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro check && astro build && pagefind --site dist && cp -r dist/pagefind public/",
+    "dev": "npm run generate:judge-assets && astro dev",
+    "generate:judge-assets": "node scripts/generate-judge-assets.mjs",
+    "build:site": "npm run generate:judge-assets && astro check && astro build && pagefind --site dist",
+    "build": "npm run build:site && node --input-type=module -e \"import { cpSync, rmSync } from 'node:fs'; rmSync('public/pagefind', { recursive: true, force: true }); cpSync('dist/pagefind', 'public/pagefind', { recursive: true, force: true });\"",
     "preview": "astro preview",
     "sync": "astro sync",
     "astro": "astro",
@@ -43,6 +45,8 @@
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.7.2",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.51.0"
+    "typescript-eslint": "^8.51.0",
+    "yaml": "^2.8.3",
+    "yazl": "^3.3.1"
   }
 }

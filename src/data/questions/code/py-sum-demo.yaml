@@ -1,0 +1,36 @@
+title: 两数求和
+description: Python 零安装编程题示例，用于验证代码编辑、样例运行和基础 verdict 展示。
+difficulty: easy
+tags:
+  - python
+  - stage2
+kind: code
+statement: |
+  读取一行中的两个整数，输出它们的和。
+
+  你需要从标准输入中读取数据，并将结果输出到标准输出。
+languages:
+  - python
+defaultLanguage: python
+timeLimitMs: 2000
+memoryLimitMb: 128
+samples:
+  - input: |
+      3 4
+    output: |
+      7
+  - input: |
+      -2 9
+    output: |
+      7
+starterCode:
+  python: |
+    def main():
+        a, b = map(int, input().split())
+        print(a + b)
+
+    if __name__ == "__main__":
+        main()
+judgePack:
+  id: sum-pack
+  version: 1

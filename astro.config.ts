@@ -12,6 +12,16 @@ import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
 import mdx from "@astrojs/mdx";
 
+function shouldIgnoreWatchPath(watchPath: string) {
+  const normalized = watchPath.replaceAll("\\", "/").toLowerCase();
+  const isJudgeAppWorkspace =
+    normalized === "judgeapp" ||
+    normalized.startsWith("judgeapp/") ||
+    normalized.includes("/judgeapp/");
+
+  return isJudgeAppWorkspace && !normalized.includes("/public/judgeapp/");
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
@@ -53,6 +63,11 @@ export default defineConfig({
     plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
+    },
+    server: {
+      watch: {
+        ignored: shouldIgnoreWatchPath,
+      },
     },
   },
   image: {

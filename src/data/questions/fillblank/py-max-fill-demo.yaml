@@ -1,0 +1,45 @@
+title: 补全 max_of_two
+kind: fillblank
+difficulty: easy
+tags:
+  - python
+  - stage3
+prompt: |
+  请补全函数 `max_of_two(a, b)`，使其返回两个整数中的较大值。
+language: python
+displayTemplate: |
+  def max_of_two(a, b):
+      if {{condition}}:
+          return {{left}}
+      return {{right}}
+assemblyTemplate: |
+  def max_of_two(a, b):
+      if {{condition}}:
+          return {{left}}
+      return {{right}}
+
+  def main():
+      a, b = map(int, input().split())
+      print(max_of_two(a, b))
+
+  if __name__ == "__main__":
+      main()
+blanks:
+  - id: condition
+    placeholder: a >= b
+  - id: left
+    placeholder: a
+  - id: right
+    placeholder: b
+samples:
+  - input: |
+      3 4
+    output: |
+      4
+  - input: |
+      10 -2
+    output: |
+      10
+judgePack:
+  id: max-fill-pack
+  version: 1

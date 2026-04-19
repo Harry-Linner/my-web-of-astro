@@ -1,0 +1,47 @@
+---
+type Props = {
+  title: string;
+  kindLabel: string;
+  entryId?: string;
+  description?: string;
+  difficulty?: string;
+  status?: "default" | "error";
+};
+
+const {
+  title,
+  kindLabel,
+  entryId,
+  description,
+  difficulty,
+  status = "default",
+} = Astro.props;
+---
+
+<section
+  class:list={[
+    "question-shell",
+    { "question-shell__error": status === "error" },
+  ]}
+  data-question-shell
+>
+  <header class="question-shell__header">
+    <div class="question-shell__title-group">
+      <span class="question-shell__eyebrow">{kindLabel}</span>
+      <h2 class="question-shell__title">{title}</h2>
+      {description && (
+        <p class="question-shell__description">{description}</p>
+      )}
+    </div>
+    {(entryId || difficulty) && (
+      <div class="question-shell__meta">
+        {entryId && <span class="question-shell__badge">ID: {entryId}</span>}
+        {difficulty && <span class="question-shell__badge">{difficulty}</span>}
+      </div>
+    )}
+  </header>
+
+  <div class="question-shell__body">
+    <slot />
+  </div>
+</section>

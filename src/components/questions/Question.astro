@@ -1,0 +1,127 @@
+---
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import type {
+  ChoiceQuestionData,
+  CodeQuestionData,
+  FillBlankQuestionData,
+  FunctionQuestionData,
+} from "@/utils/question-types";
+import ChoiceQuestion from "./ChoiceQuestion.astro";
+import CodeQuestion from "./CodeQuestion.astro";
+import FillBlankQuestion from "./FillBlankQuestion.astro";
+import FunctionQuestion from "./FunctionQuestion.astro";
+import QuestionShell from "./QuestionShell.astro";
+import {
+  findQuestionEntry,
+  getQuestionKindLabel,
+} from "@/utils/question-helpers";
+
+type Props = {
+  id: string;
+  title?: string;
+  description?: string;
+};
+
+type ChoiceEntry = CollectionEntry<"questions"> & {
+  data: ChoiceQuestionData;
+};
+
+type CodeEntry = CollectionEntry<"questions"> & {
+  data: CodeQuestionData;
+};
+
+type FunctionEntry = CollectionEntry<"questions"> & {
+  data: FunctionQuestionData;
+};
+
+type FillBlankEntry = CollectionEntry<"questions"> & {
+  data: FillBlankQuestionData;
+};
+
+const { id, title: fallbackTitle, description: fallbackDescription } =
+  Astro.props as Props;
+
+const questions = await getCollection("questions");
+const entry = findQuestionEntry(questions, id);
+const data = entry?.data;
+
+const title = fallbackTitle ?? data?.title ?? "未找到题目";
+const description = fallbackDescription ?? data?.description;
+const kindLabel = data ? getQuestionKindLabel(data.kind) : "题目系统";
+const choiceEntry =
+  entry?.data.kind === "choice" ? (entry as ChoiceEntry) : undefined;
+const codeEntry = entry?.data.kind === "code" ? (entry as CodeEntry) : undefined;
+const functionEntry =
+  entry?.data.kind === "function" ? (entry as FunctionEntry) : undefined;
+const fillBlankEntry =
+  entry?.data.kind === "fillblank" ? (entry as FillBlankEntry) : undefined;
+---
+
+{
+  choiceEntry ? (
+    <ChoiceQuestion
+      entry={choiceEntry}
+      title={title}
+      description={description}
+    />
+  ) : codeEntry ? (
+    <CodeQuestion entry={codeEntry} title={title} />
+  ) : functionEntry ? (
+    <FunctionQuestion entry={functionEntry} title={title} />
+  ) : fillBlankEntry ? (
+    <FillBlankQuestion entry={fillBlankEntry} title={title} />
+  ) : entry ? (
+    <QuestionShell
+      title={title}
+      kindLabel={kindLabel}
+      entryId={entry.id}
+      description={description}
+      difficulty={entry.data.difficulty}
+    >
+      <div class="question-shell__placeholder">
+        <p class="question-shell__placeholder-title">
+          该题型的统一入口已经接通，但真实交互仍在后续阶段中实现。
+        </p>
+        <ul class="question-shell__list">
+          <li>
+            当前题型：<strong>{kindLabel}</strong>
+          </li>
+          <li>
+            原始 kind：<code>{entry.data.kind}</code>
+          </li>
+          <li>
+            题目 entry id：<code>{entry.id}</code>
+          </li>
+          <li>
+            当前题型入口已经接通；后续会继续补齐更完整的交互和本地判题 App 能力。
+          </li>
+        </ul>
+      </div>
+    </QuestionShell>
+  ) : (
+    <QuestionShell
+      title={title}
+      kindLabel={kindLabel}
+      entryId={id}
+      description={description}
+      status="error"
+    >
+      <div class="question-shell__placeholder">
+        <p class="question-shell__placeholder-title">
+          题目入口已接通，但当前题目数据不存在。
+        </p>
+        <p>请检查以下几项：</p>
+        <ul class="question-shell__list">
+          <li>
+            题目文件是否已经放入 <code>src/data/questions/</code>
+          </li>
+          <li>
+            文件 basename 或完整 entry id 是否与 <code>id</code> 一致
+          </li>
+          <li>题目数据是否通过 content collection schema 校验</li>
+        </ul>
+      </div>
+    </QuestionShell>
+  )
+}

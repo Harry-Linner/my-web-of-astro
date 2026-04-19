@@ -5,6 +5,7 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
 import LinkButton from "@/components/LinkButton.astro";
+import VisitorCounter from "@/components/VisitorCounter.astro";
 import Card from "@/components/Card.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
 import IconRss from "@/assets/icons/IconRss.svg";
@@ -41,21 +42,26 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
         <span class="sr-only">RSS Feed</span>
       </a>
 
+      <p>欢迎来到这个小网站 OwQ</p>
       <p>
-        欢迎来到这个小网站QwQ
-      </p>
-      <p>
-        如果这个网站对你有帮助，欢迎来github给作者点一个免费的小心心QwQ
+        如果这个网站对你有帮助，欢迎来 Github 给作者点一个免费的小心心 OwQ
       </p>
       {
         // only display if at least one social link is enabled
         SOCIALS.length > 0 && (
           <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">github链接：</div>
+            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">github 链接：</div>
             <Socials />
           </div>
         )
       }
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <LinkButton href="/blog/question-judge/">
+          QuestionJudge 测试页
+          <IconArrowRight class="inline-block rtl:-rotate-180" />
+        </LinkButton>
+      </div>
     </section>
 
     {
@@ -98,7 +104,12 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
       </LinkButton>
     </div>
   </main>
-  <Footer />
+  <div class="mt-auto">
+    <div class="app-layout">
+      <VisitorCounter />
+    </div>
+    <Footer noMarginTop />
+  </div>
 </Layout>
 
 <script>

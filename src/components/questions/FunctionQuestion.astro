@@ -1,0 +1,150 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { FunctionQuestionData } from "@/utils/question-types";
+import { getJudgePackManifest } from "@/utils/question-pack";
+import JudgePackPanel from "./JudgePackPanel.astro";
+import QuestionModeSwitch from "./QuestionModeSwitch.astro";
+import QuestionPrompt from "./QuestionPrompt.astro";
+import QuestionRuntime from "./QuestionRuntime.astro";
+import QuestionShell from "./QuestionShell.astro";
+
+type FunctionEntry = CollectionEntry<"questions"> & {
+  data: FunctionQuestionData;
+};
+
+type Props = {
+  entry: FunctionEntry;
+  title?: string;
+};
+
+const { entry, title: fallbackTitle } = Astro.props as Props;
+
+const data = entry.data;
+const title = fallbackTitle ?? data.title;
+const judgePackManifest = getJudgePackManifest(data.judgePack);
+const defaultLanguage =
+  data.defaultLanguage && data.languages.includes(data.defaultLanguage)
+    ? data.defaultLanguage
+    : data.languages[0];
+
+const payload = JSON.stringify({
+  id: entry.id,
+  languages: data.languages,
+  defaultLanguage,
+  timeLimitMs: data.timeLimitMs ?? 2000,
+  visibleTemplate: data.visibleTemplate ?? {},
+  hiddenPrefix: data.hiddenPrefix ?? {},
+  hiddenSuffix: data.hiddenSuffix ?? {},
+  samples: data.samples ?? [],
+});
+---
+
+<QuestionShell title={title} kindLabel="函数题">
+  <div
+    class="function-question"
+    data-function-question
+    data-question-id={entry.id}
+    data-payload={payload}
+  >
+    {data.prompt && (
+      <div class="code-question__intro">
+        <p class="code-question__section-label">题目描述</p>
+        <QuestionPrompt text={data.prompt} />
+      </div>
+    )}
+
+    <QuestionModeSwitch />
+    <QuestionRuntime
+      resultLabel="最近结果：未运行"
+    />
+
+    <div class="code-question__editor-panel">
+      <div class="code-question__toolbar">
+        <label class="code-question__toolbar-group">
+          <span class="code-question__toolbar-label">语言</span>
+          <select class="code-question__select" data-function-language>
+            {data.languages.map(language => (
+              <option value={language} selected={language === defaultLanguage}>
+                {language}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div class="code-question__toolbar-tip" data-function-mode-copy>
+          当前为零安装模式。
+        </div>
+      </div>
+
+      <textarea
+        class="code-question__editor"
+        data-function-editor
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+      >{data.visibleTemplate?.[defaultLanguage] ?? ""}</textarea>
+
+      <div class="code-question__actions">
+        <button
+          type="button"
+          class="code-question__button code-question__button--secondary"
+          data-function-restore
+        >
+          恢复模板
+        </button>
+
+        <button
+          type="button"
+          class="code-question__button code-question__button--secondary"
+          data-function-run
+        >
+          运行样例
+        </button>
+
+        <button
+          type="button"
+          class="code-question__button code-question__button--primary"
+          data-function-submit
+          hidden
+        >
+          正式提交
+        </button>
+      </div>
+    </div>
+
+    <div class="code-question__samples">
+      <p class="code-question__section-label">样例</p>
+      <div class="code-question__sample-grid">
+        {data.samples?.map((sample, index) => (
+          <article class="code-question__sample-card">
+            <p class="code-question__sample-title">Sample {index + 1}</p>
+            <div class="code-question__sample-block">
+              <p class="code-question__sample-label">输入</p>
+              <pre>{sample.input}</pre>
+            </div>
+            <div class="code-question__sample-block">
+              <p class="code-question__sample-label">输出</p>
+              <pre>{sample.output}</pre>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    {judgePackManifest && <JudgePackPanel manifest={judgePackManifest} />}
+
+    <p class="code-question__status" data-function-status>
+      正在准备运行环境…
+    </p>
+
+    <div class="code-question__verdict" data-function-verdict hidden></div>
+    <div class="code-question__results" data-function-results hidden></div>
+  </div>
+</QuestionShell>
+
+<script>
+  import { setupFunctionQuestions } from "./client/function";
+
+  setupFunctionQuestions();
+</script>

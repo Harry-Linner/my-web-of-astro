@@ -1,0 +1,20 @@
+title: QuestionJudge 单选题 Demo
+description: 用于验证 Question 统一入口、单选交互、提交判题、解析弹窗与本地状态保存。
+difficulty: easy
+tags:
+  - question-judge
+  - stage1
+kind: choice
+mode: single
+question: 当前 QuestionJudge 已经完成到哪个阶段？
+options:
+  - id: A
+    text: 阶段 1：选择题 MVP
+    correct: true
+  - id: B
+    text: 阶段 4：Judge Agent 已全部完成
+    correct: false
+  - id: C
+    text: 阶段 6：统一 UX 已全部完成
+    correct: false
+explanation: 当前已经完成题目 collection、Question 统一入口以及选择题的真实交互与前端判题。

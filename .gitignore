@@ -12,6 +12,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+.tmp-astro-dev*.log
 
 # environment variables
 .env
@@ -25,4 +26,10 @@ pnpm-debug.log*
 
 # pagefind
 
-public/pagefind
+public/pagefind/
+
+# generated judge assets
+public/judgeapp/
+
+# local temp caches
+.tmp-remote-fetch/

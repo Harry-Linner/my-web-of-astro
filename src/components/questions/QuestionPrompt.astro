@@ -1,0 +1,76 @@
+---
+type Segment =
+  | { type: "text"; value: string }
+  | { type: "code"; value: string };
+
+type Props = {
+  text: string;
+};
+
+const { text } = Astro.props as Props;
+
+const paragraphs = text
+  .replace(/\r\n/g, "\n")
+  .trim()
+  .split(/\n{2,}/)
+  .map(paragraph => paragraph.split("\n").map(parseInlineCode));
+
+function parseInlineCode(line: string): Segment[] {
+  const segments: Segment[] = [];
+  const pattern = /`([^`]+)`/g;
+  let lastIndex = 0;
+
+  for (const match of line.matchAll(pattern)) {
+    const matchIndex = match.index ?? 0;
+
+    if (matchIndex > lastIndex) {
+      segments.push({
+        type: "text",
+        value: line.slice(lastIndex, matchIndex),
+      });
+    }
+
+    segments.push({
+      type: "code",
+      value: match[1],
+    });
+
+    lastIndex = matchIndex + match[0].length;
+  }
+
+  if (lastIndex < line.length) {
+    segments.push({
+      type: "text",
+      value: line.slice(lastIndex),
+    });
+  }
+
+  if (segments.length === 0) {
+    segments.push({
+      type: "text",
+      value: line,
+    });
+  }
+
+  return segments;
+}
+---
+
+<div class="question-prompt">
+  {paragraphs.map(paragraph => (
+    <p class="question-prompt__paragraph">
+      {paragraph.map((line, lineIndex) => (
+        <>
+          {line.map(segment =>
+            segment.type === "code" ? (
+              <code class="question-prompt__code">{segment.value}</code>
+            ) : (
+              segment.value
+            )
+          )}
+          {lineIndex < paragraph.length - 1 && <br />}
+        </>
+      ))}
+    </p>
+  ))}
+</div>

@@ -1,0 +1,352 @@
+---
+import { getCollection } from "astro:content";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import JudgeAppStatusPanel from "@/components/questions/JudgeAppStatusPanel.astro";
+import JudgePackPanel from "@/components/questions/JudgePackPanel.astro";
+import { Question } from "@/components/questions";
+import Layout from "@/layouts/Layout.astro";
+import "@/styles/question.css";
+import { getQuestionKindLabel } from "@/utils/question-helpers";
+import {
+  getJudgePackManifest,
+  type JudgePackManifest,
+} from "@/utils/question-pack";
+
+const questions = await getCollection("questions");
+
+const questionKindStats = Array.from(
+  questions.reduce((stats, entry) => {
+    const kindLabel = getQuestionKindLabel(entry.data.kind);
+    stats.set(kindLabel, (stats.get(kindLabel) ?? 0) + 1);
+    return stats;
+  }, new Map<string, number>())
+).map(([kindLabel, count]) => ({ kindLabel, count }));
+
+const catalog = questions.map(entry => ({
+  id: entry.id,
+  title: entry.data.title,
+  kindLabel: getQuestionKindLabel(entry.data.kind),
+  difficulty: entry.data.difficulty ?? "未标注",
+}));
+
+const phase5Packs = [
+  getJudgePackManifest({ id: "sum-pack", version: 1 }),
+  getJudgePackManifest({ id: "add-function-pack", version: 1 }),
+  getJudgePackManifest({ id: "max-fill-pack", version: 1 }),
+].filter((manifest): manifest is JudgePackManifest => manifest !== undefined);
+---
+
+<Layout
+  title="QuestionJudge 测试页"
+  description="集中展示 QuestionJudge 分阶段 MVP 的当前成果。"
+>
+  <Header />
+
+  <main id="main-content" class="app-layout py-8">
+    <section class="rounded-3xl border border-border bg-muted/25 p-6 shadow-sm">
+      <span class="inline-flex rounded-full border border-border bg-background px-3 py-1 text-xs font-medium tracking-wide text-accent uppercase">
+        QuestionJudge Playground
+      </span>
+
+      <h1 class="mt-4 text-3xl font-bold sm:text-4xl">
+        QuestionJudge 分阶段测试页
+      </h1>
+
+      <p class="mt-3 max-w-3xl text-base leading-8 text-foreground/80">
+        当前已经完成阶段 0 到阶段 6 的前端实现：题目结构、选择题、Python
+        零安装编程题、函数题、填空题、Judge Agent 增强模式、测试包展示，以及统一状态栏 / 自动保存 / 结果历史能力都已经接入到这个页面。
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-3 text-sm">
+        <a
+          href="#phase-1"
+          class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-foreground transition hover:border-accent hover:text-accent"
+        >
+          查看阶段 1
+        </a>
+        <a
+          href="#phase-2"
+          class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-foreground transition hover:border-accent hover:text-accent"
+        >
+          查看阶段 2
+        </a>
+        <a
+          href="#phase-3"
+          class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-foreground transition hover:border-accent hover:text-accent"
+        >
+          查看阶段 3
+        </a>
+        <a
+          href="#phase-4"
+          class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-foreground transition hover:border-accent hover:text-accent"
+        >
+          查看阶段 4
+        </a>
+        <a
+          href="#phase-5"
+          class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-foreground transition hover:border-accent hover:text-accent"
+        >
+          查看阶段 5
+        </a>
+        <a
+          href="#phase-6"
+          class="inline-flex items-center rounded-full border border-border bg-background px-4 py-2 text-foreground transition hover:border-accent hover:text-accent"
+        >
+          查看阶段 6
+        </a>
+      </div>
+    </section>
+
+    <section class="mt-8 grid gap-4 md:grid-cols-3">
+      <article class="rounded-2xl border border-border bg-background p-5 shadow-sm">
+        <p class="text-sm font-medium text-accent">当前进度</p>
+        <p class="mt-3 text-2xl font-semibold">阶段 6 已完成</p>
+        <p class="mt-2 text-sm leading-7 text-foreground/75">
+          目前整个 QuestionJudge 的前端分阶段目标都已经落到本页。
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-border bg-background p-5 shadow-sm">
+        <p class="text-sm font-medium text-accent">当前测试路径</p>
+        <p class="mt-3 text-2xl font-semibold">
+          <code>/blog/question-judge/</code>
+        </p>
+        <p class="mt-2 text-sm leading-7 text-foreground/75">
+          后续如果还要继续细化功能，也都继续在这个页面里集中验证。
+        </p>
+      </article>
+
+      <article class="rounded-2xl border border-border bg-background p-5 shadow-sm">
+        <p class="text-sm font-medium text-accent">当前题目条目</p>
+        <p class="mt-3 text-2xl font-semibold">{questions.length}</p>
+        <p class="mt-2 text-sm leading-7 text-foreground/75">
+          页面直接读取 questions collection，方便后续持续扩充题库。
+        </p>
+      </article>
+    </section>
+
+    <div class="mt-8">
+      <JudgeAppStatusPanel />
+    </div>
+
+    <section class="mt-8 rounded-3xl border border-border bg-background p-6 shadow-sm">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 0 · 结构基础</p>
+          <h2 class="mt-1 text-2xl font-semibold">题目数据与统一入口已接通</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            这个阶段负责把题目 collection、Question 统一入口组件、QuestionShell
+            外壳与基础样式稳定下来，为后续所有题型复用。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.95fr)]">
+        <div class="rounded-2xl border border-dashed border-border bg-muted/15 p-5">
+          <h3 class="text-lg font-semibold">阶段 0 交付内容</h3>
+          <ul class="mt-4 list-disc space-y-2 ps-5 text-sm leading-7 text-foreground/80">
+            <li>questions collection 已在 <code>content.config.ts</code> 注册</li>
+            <li>Question 组件已支持按题型分发到具体题目组件</li>
+            <li>QuestionShell 已统一头部与内容布局</li>
+            <li>question.css 已成为后续题型复用的统一样式入口</li>
+          </ul>
+        </div>
+
+        <aside class="rounded-2xl border border-border bg-muted/20 p-5">
+          <h3 class="text-lg font-semibold">collection 快照</h3>
+
+          <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+            {questionKindStats.map(item => (
+              <div class="rounded-xl border border-border bg-background px-4 py-3">
+                <p class="text-sm text-foreground/70">{item.kindLabel}</p>
+                <p class="mt-1 text-xl font-semibold">{item.count}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-5">
+            <p class="text-sm font-medium text-accent">已加载条目</p>
+            <ul class="mt-3 space-y-3">
+              {catalog.map(item => (
+                <li class="rounded-xl border border-border bg-background px-4 py-3">
+                  <p class="font-medium">{item.title}</p>
+                  <div class="mt-2 flex flex-wrap gap-2 text-xs text-foreground/70">
+                    <span class="rounded-full border border-border px-2 py-1">
+                      {item.kindLabel}
+                    </span>
+                    <span class="rounded-full border border-border px-2 py-1">
+                      {item.difficulty}
+                    </span>
+                    <code class="rounded-full border border-border px-2 py-1">
+                      {item.id}
+                    </code>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section
+      id="phase-1"
+      class="mt-10 rounded-3xl border border-border bg-background p-6 shadow-sm"
+    >
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 1 · 选择题 MVP</p>
+          <h2 class="mt-1 text-2xl font-semibold">真实交互已接入本页</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            当前已经支持单选 / 多选、前端判题、答案解析、本地状态保存，以及统一的结果状态栏。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6 grid gap-6 xl:grid-cols-2">
+        <Question id="stage0-demo" />
+        <Question id="stage1-multiple-demo" />
+      </div>
+    </section>
+
+    <section
+      id="phase-2"
+      class="mt-10 rounded-3xl border border-border bg-background p-6 shadow-sm"
+    >
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 2 · Python 编程题基础版</p>
+          <h2 class="mt-1 text-2xl font-semibold">零安装运行链路已接入本页</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            当前已经支持浏览器内加载 Pyodide、编辑 Python 代码、运行样例，并给出基础 verdict。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6">
+        <Question id="py-sum-demo" />
+      </div>
+    </section>
+
+    <section
+      id="phase-3"
+      class="mt-10 rounded-3xl border border-border bg-background p-6 shadow-sm"
+    >
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 3 · 函数题与填空题</p>
+          <h2 class="mt-1 text-2xl font-semibold">复用 Python 运行内核已接入本页</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            当前已经支持函数题模板编辑、代码填空、后台拼接执行，以及与编程题一致的样例 verdict 展示。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6 grid gap-6 xl:grid-cols-2">
+        <Question id="py-add-function-demo" />
+        <Question id="py-max-fill-demo" />
+      </div>
+    </section>
+
+    <section
+      id="phase-4"
+      class="mt-10 rounded-3xl border border-border bg-background p-6 shadow-sm"
+    >
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 4 · Judge Agent 增强模式</p>
+          <h2 class="mt-1 text-2xl font-semibold">健康检查、模式切换与本地提交已接入</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            当前已经支持 Judge Agent 在线检测、零安装 / 增强模式切换，以及将代码提交给本地 Judge Agent 返回标准 verdict。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6 grid gap-6 xl:grid-cols-2">
+        <Question id="judge-agent-sum-demo" />
+        <Question id="py-add-function-demo" />
+      </div>
+    </section>
+
+    <section
+      id="phase-5"
+      class="mt-10 rounded-3xl border border-border bg-background p-6 shadow-sm"
+    >
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 5 · 测试包与大样本管理</p>
+          <h2 class="mt-1 text-2xl font-semibold">本题样例面板与成对下载已接入</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            当前已经把页面样例、公开测试和隐藏测试统一整合进“本题样例”模块。前端只展示下载按钮，不直接展开大样例内容，避免页面负担过重。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6 space-y-4">
+        {phase5Packs.map(manifest => <JudgePackPanel manifest={manifest} />)}
+      </div>
+    </section>
+
+    <section
+      id="phase-6"
+      class="mt-10 rounded-3xl border border-border bg-background p-6 shadow-sm"
+    >
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-sm font-medium text-accent">阶段 6 · 统一 UX 与长期维护</p>
+          <h2 class="mt-1 text-2xl font-semibold">统一状态栏、自动保存与结果历史已接入</h2>
+          <p class="mt-2 text-sm leading-7 text-foreground/75">
+            当前所有可交互题型都已经接入统一状态栏，并支持自动保存草稿、展示最近结果、记录结果历史，以及在模式不匹配或 Agent
+            离线时给出统一提示。
+          </p>
+        </div>
+        <span class="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          已完成
+        </span>
+      </div>
+
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <article class="rounded-2xl border border-border bg-muted/10 p-5">
+          <h3 class="text-lg font-semibold">统一状态栏</h3>
+          <ul class="mt-3 list-disc space-y-2 ps-5 text-sm leading-7 text-foreground/80">
+            <li>显示当前模式</li>
+            <li>显示当前语言</li>
+            <li>显示最近一次 verdict</li>
+            <li>显示是否已完成</li>
+          </ul>
+        </article>
+
+        <article class="rounded-2xl border border-border bg-muted/10 p-5">
+          <h3 class="text-lg font-semibold">持久化与结果历史</h3>
+          <ul class="mt-3 list-disc space-y-2 ps-5 text-sm leading-7 text-foreground/80">
+            <li>代码 / 函数 / 填空草稿自动保存</li>
+            <li>选择题选择状态自动保存</li>
+            <li>结果历史写入 localStorage</li>
+            <li>刷新页面后可恢复最近状态</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Layout>
