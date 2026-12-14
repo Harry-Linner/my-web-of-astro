@@ -1,11 +1,10 @@
 {
-  "name": "astro-paper",
+  "name": "harrylinner-site",
   "type": "module",
-  "version": "5.5.1",
+  "version": "1.0.0",
   "scripts": {
-    "dev": "npm run generate:judge-assets && astro dev",
-    "generate:judge-assets": "node scripts/generate-judge-assets.mjs",
-    "build:site": "npm run generate:judge-assets && astro check && astro build && pagefind --site dist",
+    "dev": "astro dev",
+    "build:site": "astro check && astro build && pagefind --site dist",
     "build": "npm run build:site && node --input-type=module -e \"import { cpSync, rmSync } from 'node:fs'; rmSync('public/pagefind', { recursive: true, force: true }); cpSync('dist/pagefind', 'public/pagefind', { recursive: true, force: true });\"",
     "preview": "astro preview",
     "sync": "astro sync",

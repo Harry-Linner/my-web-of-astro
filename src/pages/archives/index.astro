@@ -8,7 +8,6 @@ import Card from "@/components/Card.astro";
 import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
 import { SITE } from "@/config";
 
-// Redirect to 404 page if `showArchives` config is false
 if (!SITE.showArchives) {
   return Astro.redirect("/404");
 }
@@ -33,51 +32,66 @@ const months = [
 
 <Layout title={`归档 | ${SITE.title}`}>
   <Header />
-  <Main pageTitle="归档" pageDesc="存放所有文章之处">
-    {
-      Object.entries(
-        getPostsByGroupCondition(posts, post =>
-          post.data.pubDatetime.getFullYear()
+  <Main pageTitle="归档">
+    <div class="space-y-12">
+      {
+        Object.entries(
+          getPostsByGroupCondition(posts, post =>
+            post.data.pubDatetime.getFullYear()
+          )
         )
-      )
-        .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-        .map(([year, yearGroup]) => (
-          <div>
-            <span class="text-2xl font-bold">{year}</span>
-            <sup class="text-sm">{yearGroup.length}</sup>
-            {Object.entries(
-              getPostsByGroupCondition(
-                yearGroup,
-                post => post.data.pubDatetime.getMonth() + 1
-              )
-            )
-              .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
-              .map(([month, monthGroup]) => (
-                <div class="flex flex-col sm:flex-row">
-                  <div class="mt-6 min-w-36 text-lg sm:my-6">
-                    <span class="font-bold">{months[Number(month) - 1]}</span>
-                    <sup class="text-xs">{monthGroup.length}</sup>
-                  </div>
-                  <ul>
-                    {monthGroup
-                      .sort(
-                        (a, b) =>
-                          Math.floor(
-                            new Date(b.data.pubDatetime).getTime() / 1000
-                          ) -
-                          Math.floor(
-                            new Date(a.data.pubDatetime).getTime() / 1000
+          .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
+          .map(([year, yearGroup]) => (
+            <section>
+              <div class="mb-4 flex items-baseline gap-2.5 border-b border-border pb-2">
+                <h2 class="tabular-meta text-2xl font-semibold text-accent">
+                  {year}
+                </h2>
+                <span class="tabular-meta text-xs text-foreground-muted">
+                  {yearGroup.length} 篇
+                </span>
+              </div>
+
+              <div class="space-y-6">
+                {Object.entries(
+                  getPostsByGroupCondition(
+                    yearGroup,
+                    post => post.data.pubDatetime.getMonth() + 1
+                  )
+                )
+                  .sort(([monthA], [monthB]) => Number(monthB) - Number(monthA))
+                  .map(([month, monthGroup]) => (
+                    <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:gap-6">
+                      <div class="pt-4 sm:col-span-3">
+                        <span class="font-serif text-base text-foreground">
+                          {months[Number(month) - 1]}
+                        </span>
+                        <span class="tabular-meta ml-2 text-xs text-foreground-muted">
+                          ({monthGroup.length})
+                        </span>
+                      </div>
+                      <ul class="sm:col-span-9">
+                        {monthGroup
+                          .sort(
+                            (a, b) =>
+                              Math.floor(
+                                new Date(b.data.pubDatetime).getTime() / 1000
+                              ) -
+                              Math.floor(
+                                new Date(a.data.pubDatetime).getTime() / 1000
+                              )
                           )
-                      )
-                      .map(data => (
-                        <Card {...data} />
-                      ))}
-                  </ul>
-                </div>
-              ))}
-          </div>
-        ))
-    }
+                          .map(data => (
+                            <Card variant="h3" {...data} />
+                          ))}
+                      </ul>
+                    </div>
+                  ))}
+              </div>
+            </section>
+          ))
+      }
+    </div>
   </Main>
   <Footer />
 </Layout>

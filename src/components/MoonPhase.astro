@@ -1,0 +1,62 @@
+---
+export interface Props {
+  size?: number;
+  class?: string;
+  showLabel?: boolean;
+}
+
+const { size = 20, class: className = "", showLabel = false } = Astro.props;
+
+// Compute lunar phase (0 = New Moon, 0.5 = Full Moon) using known synodic reference
+const now = new Date();
+const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+const synodicMonth = 29.53058867;
+const daysSince = (now.getTime() - knownNewMoon) / 86400000;
+const phase = (((daysSince % synodicMonth) + synodicMonth) % synodicMonth) / synodicMonth;
+
+function getPhaseName(p: number): string {
+  if (p < 0.0625 || p >= 0.9375) return "朔月";
+  if (p < 0.1875) return "蛾眉月";
+  if (p < 0.3125) return "上弦月";
+  if (p < 0.4375) return "盈凸月";
+  if (p < 0.5625) return "望月";
+  if (p < 0.6875) return "亏凸月";
+  if (p < 0.8125) return "下弦月";
+  return "残月";
+}
+
+const phaseName = getPhaseName(phase);
+// Approximate terminator ellipse rx for crisp geometric lunar glyph
+const illumination = Math.cos(phase * Math.PI * 2);
+const rx = Math.abs(illumination) * 9;
+const isWaxing = phase < 0.5;
+const sweepOuter = isWaxing ? 1 : 0;
+const sweepInner = illumination > 0 ? (isWaxing ? 0 : 1) : (isWaxing ? 1 : 0);
+const litPath = `M 12 3 A 9 9 0 0 ${sweepOuter} 12 21 A ${rx.toFixed(2)} 9 0 0 ${sweepInner} 12 3 Z`;
+---
+
+<span
+  class:list={["inline-flex items-center gap-2", className]}
+  title={`今夜月相：${phaseName}`}
+>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    class="inline-block shrink-0"
+  >
+    <circle
+      cx="12"
+      cy="12"
+      r="9"
+      stroke="currentColor"
+      stroke-width="1.2"
+      stroke-opacity="0.45"
+    />
+    <path d={litPath} fill="currentColor" fill-opacity="0.9" />
+  </svg>
+  {showLabel && <span class="tabular-meta text-xs tracking-wider">{phaseName}</span>}
+</span>

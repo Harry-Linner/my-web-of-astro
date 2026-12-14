@@ -1,32 +1,32 @@
 ---
-import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
-import LinkButton from "./LinkButton.astro";
+import Icon from "@/components/Icon.astro";
 import { SITE } from "@/config";
 ---
 
 {
   SITE.showBackButton && (
-    <div class="app-layout flex items-center justify-start">
-      <LinkButton
+    <div class="app-layout pt-7 pb-2">
+      <a
         id="back-button"
-        href="/"
-        class="focus-outline -ms-2 mt-8 mb-2 hover:text-foreground/75"
+        href="/posts/"
+        class="group inline-flex items-center gap-1.5 text-sm text-foreground-muted transition-colors hover:text-accent"
       >
-        <IconChevronLeft class="inline-block size-6 rtl:rotate-180" />
+        <Icon
+          name="arrow-left"
+          size={15}
+          class="transition-transform group-hover:-translate-x-0.5"
+        />
         <span>返回</span>
-      </LinkButton>
+      </a>
     </div>
   )
 }
 
 <script>
-  /* Update Search Praam */
   function updateGoBackUrl() {
     const backButton: HTMLAnchorElement | null =
       document.querySelector("#back-button");
-
     const backUrl = sessionStorage.getItem("backUrl");
-
     if (backUrl && backButton) {
       backButton.href = backUrl;
     }

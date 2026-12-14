@@ -8,16 +8,15 @@ import Footer from "@/components/Footer.astro";
 import getUniqueTags from "@/utils/getUniqueTags";
 import { SITE } from "@/config";
 
-const posts = await getCollection("blog");
-
-let tags = getUniqueTags(posts);
+const posts = await getCollection("blog", ({ data }) => !data.draft);
+const tags = getUniqueTags(posts);
 ---
 
 <Layout title={`标签 | ${SITE.title}`}>
   <Header />
-  <Main pageTitle="标签" pageDesc="存放所有标签之地QwQ">
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
+  <Main pageTitle="标签">
+    <ul class="flex flex-wrap gap-3">
+      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} size="lg" />)}
     </ul>
   </Main>
   <Footer />

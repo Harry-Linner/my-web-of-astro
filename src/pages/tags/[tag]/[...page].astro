@@ -34,11 +34,9 @@ const { page, tagName } = Astro.props;
 <Layout title={`标签: ${tagName} | ${SITE.title}`}>
   <Header />
   <Main
-    pageTitle={[`标签:`, `${tagName}`]}
+    pageTitle={[`标签 · `, `${tagName}`]}
     titleTransition={tag}
-    pageDesc={`所有带 "${tagName}" 标签的帖子`}
   >
-    <h1 slot="title" transition:name={tag}>{`Tag:${tag}`}</h1>
     <ul>
       {page.data.map(data => <Card {...data} />)}
     </ul>

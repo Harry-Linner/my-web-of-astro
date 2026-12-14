@@ -1,5 +1,16 @@
-@import "tailwindcss" source("..");
+@import "tailwindcss";
 @import "./typography.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Self-hosted fonts */
+@font-face {
+  font-family: "Noto Serif SC";
+  src: url("/fonts/NotoSerifSC-VariableFont_wght.ttf") format("truetype");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: "LXGW WenKai";
@@ -12,8 +23,8 @@
 @font-face {
   font-family: "LXGW WenKai";
   src: url("/fonts/LXGWWenKai-Medium.ttf") format("truetype");
-  font-weight: 700;
-  font-style: bold;
+  font-weight: 500 700;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -26,78 +37,269 @@
 }
 
 @font-face {
-  font-family: "LXGW WenKai Mono";
-  src: url("/fonts/LXGWWenKaiMono-Medium.ttf") format("truetype");
-  font-weight: 700;
-  font-style: bold;
+  font-family: "Noto Sans SC";
+  src: url("/fonts/NotoSansSC-VariableFont_wght.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
   font-display: swap;
 }
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+/* ==========================================================================
+   Nocturne Archive — Dual-World Design Tokens
+   Dark  : Revita & MONOMOON (Midnight Indigo, Dithered Grain, Moonlit Gold)
+   Light : Sultan's Game & Rusty Lake (Aged Parchment, Ink, Cinnabar & Brass)
+   ========================================================================== */
 
 :root,
 html[data-theme="light"] {
-  --background: #fdfdfd;
-  --foreground: #282728;
-  --accent: #006cac;
-  --muted: #e6e6e6;
-  --border: #ece9e9;
+  --background: #f3ece0;
+  --surface: #ebe1cf;
+  --surface-elevated: #e4d8c3;
+  --foreground: #201b16;
+  --foreground-muted: #5e5447;
+  --accent: #8c2d29;
+  --accent-secondary: #9a7230;
+  --accent-soft: rgba(140, 45, 41, 0.09);
+  --muted: #e5dac7;
+  --border: rgba(56, 44, 30, 0.16);
+  --border-strong: rgba(140, 45, 41, 0.38);
+  --corner: rgba(154, 114, 48, 0.55);
+  --glow: rgba(154, 114, 48, 0.1);
+  --dither-dot: rgba(32, 27, 22, 0.045);
+  --selection-bg: rgba(140, 45, 41, 0.18);
+  --selection-fg: #201b16;
+  --shadow-soft: 0 12px 32px -12px rgba(42, 31, 18, 0.12);
 }
 
 html[data-theme="dark"] {
-  --background: #212737;
-  --foreground: #eaedf3;
-  --accent: #ff6b01;
-  --muted: #343f60;
-  --border: #ab4b08;
+  --background: #0d1017;
+  --surface: #131823;
+  --surface-elevated: #181f2e;
+  --foreground: #e7e1d4;
+  --foreground-muted: #9a968b;
+  --accent: #d4a962;
+  --accent-secondary: #b84a48;
+  --accent-soft: rgba(212, 169, 98, 0.12);
+  --muted: #1a2130;
+  --border: rgba(212, 169, 98, 0.18);
+  --border-strong: rgba(212, 169, 98, 0.44);
+  --corner: rgba(212, 169, 98, 0.55);
+  --glow: rgba(212, 169, 98, 0.08);
+  --dither-dot: rgba(231, 225, 212, 0.035);
+  --selection-bg: rgba(212, 169, 98, 0.28);
+  --selection-fg: #f7f3e8;
+  --shadow-soft: 0 16px 40px -14px rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
-  --font-app: "LXGW WenKai", serif;
-  --font-code: "LXGW WenKai Mono", monospace;
+  --font-serif: "Noto Serif SC", Georgia, "Times New Roman", serif;
+  --font-body: "LXGW WenKai", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "LXGW WenKai Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
   --color-accent: var(--accent);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-soft: var(--accent-soft);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
 }
 
 @layer base {
   * {
-    @apply border-border outline-accent/75;
-    scrollbar-width: auto;
-    scrollbar-color: var(--color-muted) transparent;
+    @apply border-border;
   }
+
   html {
-    @apply overflow-y-scroll scroll-smooth;
+    overflow-y: scroll;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--accent);
   }
+
   body {
-    @apply flex min-h-svh flex-col bg-background font-app text-foreground selection:bg-accent/75 selection:text-background;
+    @apply flex min-h-svh flex-col bg-background text-foreground;
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -10%, var(--glow), transparent 70%),
+      radial-gradient(var(--dither-dot) 1px, transparent 0);
+    background-size: 100% 100%, 6px 6px;
+    background-attachment: fixed;
+    transition:
+      background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--selection-bg);
+    color: var(--selection-fg);
+  }
+
   a,
   button {
-    @apply outline-offset-1 outline-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent;
   }
+
   button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
     cursor: pointer;
   }
+
+  /* Custom scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--background);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+  }
 }
 
-@utility max-w-app {
-  @apply max-w-3xl;
-}
-
+/* Layout container */
 @utility app-layout {
-  @apply mx-auto w-full max-w-app px-4;
+  @apply mx-auto w-full max-w-4xl px-5 sm:px-8;
 }
 
+/* Ornamental archive frame (inspired by Sultan's Game & Rusty Lake) */
+.archive-frame {
+  position: relative;
+  border: 1px solid var(--border);
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.archive-frame::before,
+.archive-frame::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  width: 9px;
+  height: 9px;
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.archive-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid var(--corner);
+  border-left: 1.5px solid var(--corner);
+}
+
+.archive-frame::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1.5px solid var(--corner);
+  border-bottom: 1.5px solid var(--corner);
+}
+
+.archive-frame-interactive:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface-elevated);
+}
+
+.archive-frame-interactive:hover::before,
+.archive-frame-interactive:hover::after {
+  border-color: var(--accent);
+  width: 14px;
+  height: 14px;
+}
+
+/* Dithered divider band (inspired by MONOMOON & Revita) */
+.dither-rule {
+  height: 5px;
+  width: 100%;
+  background-image: radial-gradient(var(--border-strong) 1px, transparent 0);
+  background-size: 4px 4px;
+  opacity: 0.7;
+}
+
+/* Subtle horizontal rule with diamond center */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--corner);
+}
+
+.ornament-divider::before,
+.ornament-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border-strong),
+    transparent
+  );
+}
+
+/* Tabular dates & counters */
+.tabular-meta {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* Active nav link */
 .active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+  color: var(--accent);
 }
 
-/* Source: https://piccalil.li/blog/a-more-modern-css-reset/ */
-/* Anything that has been anchored to should have extra scroll margin */
+/* Target scroll margin */
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block: 5rem;
+}
+
+/* Pagefind UI theming */
+:root {
+  --pagefind-ui-scale: 0.9;
+  --pagefind-ui-primary: var(--accent);
+  --pagefind-ui-text: var(--foreground);
+  --pagefind-ui-background: var(--surface);
+  --pagefind-ui-border: var(--border);
+  --pagefind-ui-tag: var(--accent-soft);
+  --pagefind-ui-border-width: 1px;
+  --pagefind-ui-border-radius: 2px;
+  --pagefind-ui-font: var(--font-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

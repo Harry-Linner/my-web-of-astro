@@ -1,33 +1,90 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@/utils/slugify";
+import type { CollectionEntry } from "astro:content";
 import { getPath } from "@/utils/getPath";
 import Datetime from "./Datetime.astro";
+import Icon from "./Icon.astro";
 
-type Props = {
+export interface Props extends CollectionEntry<"blog"> {
   variant?: "h2" | "h3";
-} & CollectionEntry<"blog">;
+  featured?: boolean;
+}
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { variant = "h2", featured = false, data, id, filePath } = Astro.props;
+const { title, description, tags, ...props } = data;
+const href = getPath(id, filePath);
 
-const { title, description, ...props } = data;
+const Heading = variant;
 ---
 
-<li class="my-6">
-  <a
-    href={getPath(id, filePath)}
-    class:list={[
-      "inline-block text-lg font-medium text-accent",
-      "decoration-dashed underline-offset-4 hover:underline",
-      "focus-visible:no-underline focus-visible:underline-offset-0",
-    ]}
-  >
-    <Heading
-      style={{ viewTransitionName: slugifyStr(title.replaceAll(".", "-")) }}
-    >
-      {title}
-    </Heading>
-  </a>
-  <Datetime {...props} />
-  <p>{description}</p>
-</li>
+{
+  featured ? (
+    <li class="list-none">
+      <a
+        href={href}
+        class="archive-frame archive-frame-interactive group block p-6 sm:p-7"
+      >
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <Datetime {...props} />
+          {tags && tags.length > 0 && (
+            <div class="flex flex-wrap gap-2">
+              {tags.slice(0, 3).map(tag => (
+                <span class="tabular-meta border border-border px-2 py-0.5 text-[11px] text-foreground-muted transition-colors group-hover:border-border-strong group-hover:text-accent">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <Heading
+          style={{ viewTransitionName: slugifyStr(title) }}
+          class="font-serif text-xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent sm:text-2xl"
+        >
+          {title}
+        </Heading>
+
+        {description && (
+          <p class="mt-2.5 line-clamp-2 text-sm leading-relaxed text-foreground-muted sm:text-[0.95rem]">
+            {description}
+          </p>
+        )}
+
+        <div class="mt-4 inline-flex items-center gap-1.5 text-xs text-accent opacity-80 transition-all group-hover:gap-2.5 group-hover:opacity-100">
+          <span>展开卷宗</span>
+          <Icon name="arrow-right" size={13} />
+        </div>
+      </a>
+    </li>
+  ) : (
+    <li class="list-none border-b border-border/75 last:border-b-0">
+      <a
+        href={href}
+        class="group flex flex-col gap-2 py-5 transition-colors sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+      >
+        <div class="min-w-0 flex-1">
+          <Heading
+            style={{ viewTransitionName: slugifyStr(title) }}
+            class="font-serif text-lg font-medium text-foreground transition-colors group-hover:text-accent sm:text-[1.15rem]"
+          >
+            {title}
+          </Heading>
+          {description && (
+            <p class="mt-1 line-clamp-1 text-sm text-foreground-muted">
+              {description}
+            </p>
+          )}
+        </div>
+
+        <div class="flex shrink-0 items-center gap-3">
+          {tags && tags.length > 0 && (
+            <span class="hidden text-xs text-foreground-muted/80 sm:inline">
+              {tags[0]}
+            </span>
+          )}
+          <Datetime {...props} showIcon={false} />
+        </div>
+      </a>
+    </li>
+  )
+}

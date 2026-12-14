@@ -1,23 +1,24 @@
 export const SITE = {
-  website: "https://harrylinner.top", // replace this with your deployed domain
+  website: "https://harrylinner.top",
   author: "Harry Linner",
-  profile: "",
-  desc: "一个神奇小网站",
+  profile: "https://github.com/Harry-Linner",
+  desc: "Harry Linner 的个人空间——随记、学习探索与午夜档案。",
   title: "神奇妙妙屋",
+  subtitle: "Nocturne Archive",
   ogImage: "pic_to_show.jpg",
   lightAndDarkMode: true,
-  postPerIndex: 5,
-  postPerPage: 5,
-  scheduledPostMargin: 15 * 60 * 1000, // 15 minutes
+  postPerIndex: 6,
+  postPerPage: 8,
+  scheduledPostMargin: 15 * 60 * 1000,
   showArchives: true,
-  showBackButton: true, // show back button in post detail
+  showBackButton: true,
   editPost: {
     enabled: false,
     text: "提交修改建议",
-    url: "https://github.com/Harry-Linner/my-web-of-astro/edit/main",// wait to be change
+    url: "https://github.com/Harry-Linner/my-web-of-astro/edit/main",
   },
   dynamicOgImage: true,
-  dir: "ltr", // "rtl" | "auto"
-  lang: "zh-CN", // html lang code. Set this empty and default will be "en"
-  timezone: "Asia/Chongqing", // Default global timezone (IANA format) https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  dir: "ltr",
+  lang: "zh-CN",
+  timezone: "Asia/Shanghai",
 } as const;

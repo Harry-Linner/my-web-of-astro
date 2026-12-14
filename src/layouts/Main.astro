@@ -2,10 +2,18 @@
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import { SITE } from "@/config";
 
-type StringTitle = { pageTitle: string };
-type ArrayTitle = { pageTitle: [string, string]; titleTransition: string };
+interface StringTitleProp {
+  pageTitle: string;
+  pageDesc?: string;
+}
 
-type Props = (StringTitle | ArrayTitle) & { pageDesc?: string };
+interface ArrayTitleProp {
+  pageTitle: [string, string];
+  titleTransition: string;
+  pageDesc?: string;
+}
+
+export type Props = StringTitleProp | ArrayTitleProp;
 
 const { props } = Astro;
 
@@ -13,20 +21,35 @@ const backUrl = SITE.showBackButton ? Astro.url.pathname : "/";
 ---
 
 <Breadcrumb />
-<main data-backUrl={backUrl} id="main-content" class="app-layout pb-4">
-  {
-    "titleTransition" in props ? (
-      <h1 class="text-2xl font-semibold sm:text-3xl">
-        {props.pageTitle[0]}
-        <span transition:name={props.titleTransition}>
-          {props.pageTitle[1]}
-        </span>
-      </h1>
-    ) : (
-      <h1 class="text-2xl font-semibold sm:text-3xl">{props.pageTitle}</h1>
-    )
-  }
-  <p class="mt-2 mb-6 italic">{props.pageDesc}</p>
+<main
+  data-backUrl={backUrl}
+  id="main-content"
+  class="app-layout flex-1 pt-4 pb-12"
+>
+  <header class="mb-8 border-b border-border pb-6">
+    {
+      "titleTransition" in props ? (
+        <h1 class="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          {props.pageTitle[0]}
+          <span
+            class="text-accent"
+            transition:name={props.titleTransition}
+          >
+            {props.pageTitle[1]}
+          </span>
+        </h1>
+      ) : (
+        <h1 class="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          {props.pageTitle}
+        </h1>
+      )
+    }
+    {
+      props.pageDesc && (
+        <p class="mt-2.5 text-sm text-foreground-muted">{props.pageDesc}</p>
+      )
+    }
+  </header>
   <slot />
 </main>
 

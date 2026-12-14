@@ -12,16 +12,6 @@ import { transformerFileName } from "./src/utils/transformers/fileName";
 import { SITE } from "./src/config";
 import mdx from "@astrojs/mdx";
 
-function shouldIgnoreWatchPath(watchPath: string) {
-  const normalized = watchPath.replaceAll("\\", "/").toLowerCase();
-  const isJudgeAppWorkspace =
-    normalized === "judgeapp" ||
-    normalized.startsWith("judgeapp/") ||
-    normalized.includes("/judgeapp/");
-
-  return isJudgeAppWorkspace && !normalized.includes("/public/judgeapp/");
-}
-
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
@@ -38,13 +28,13 @@ export default defineConfig({
         remarkCollapse,
         {
           test: /^(目录|Table of contents)$/i,
-          summary: (str : string) => (str === "目录" ? "展开目录" : `Open ${str}`),
+          summary: (str: string) =>
+            str === "目录" ? "展开目录" : `Open ${str}`,
         },
       ],
     ],
     shikiConfig: {
-      // For more themes, visit https://shiki.style/themes
-      themes: { light: "min-light", dark: "night-owl" },
+      themes: { light: "vitesse-light", dark: "vitesse-dark" },
       defaultColor: false,
       wrap: false,
       transformers: [
@@ -58,16 +48,9 @@ export default defineConfig({
   vite: {
     // eslint-disable-next-line
     // @ts-ignore
-    // This will be fixed in Astro 6 with Vite 7 support
-    // See: https://github.com/withastro/astro/issues/14030
     plugins: [tailwindcss()],
     optimizeDeps: {
       exclude: ["@resvg/resvg-js"],
-    },
-    server: {
-      watch: {
-        ignored: shouldIgnoreWatchPath,
-      },
     },
   },
   image: {
@@ -85,18 +68,5 @@ export default defineConfig({
   },
   experimental: {
     preserveScriptOrder: true,
-    // fonts: [
-    //   {
-    //     name: "Roboto",
-    //     cssVariable: "--font-roboto",
-    //     src: [
-    //       path: "/fr"
-    //     ],
-    //     provider: fontProviders.google(),
-    //     fallbacks: ["monospace"],
-    //     weights: [300, 400, 500, 600, 700],
-    //     styles: ["normal", "italic"],
-    //   },
-    // ],
   },
 });

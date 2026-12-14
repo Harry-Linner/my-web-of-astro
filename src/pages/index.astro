@@ -3,121 +3,261 @@ import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
-import LinkButton from "@/components/LinkButton.astro";
-import VisitorCounter from "@/components/VisitorCounter.astro";
 import Card from "@/components/Card.astro";
+import Icon from "@/components/Icon.astro";
+import MoonPhase from "@/components/MoonPhase.astro";
 import getSortedPosts from "@/utils/getSortedPosts";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import { SITE } from "@/config";
-import { SOCIALS } from "@/constants";
+import dayjs from "dayjs";
 
-const posts = await getCollection("blog");
-
+const posts = await getCollection("blog", ({ data }) => !data.draft);
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const leadPost = sortedPosts[0];
+const restPosts = sortedPosts.slice(1, SITE.postPerIndex);
+
+const todayLabel = dayjs().format("YYYY.MM.DD");
 ---
 
 <Layout>
   <Header />
-  <main id="main-content" data-layout="index" class="app-layout">
-    <section id="hero" class:list={["pt-8 pb-6", "border-b border-border"]}>
-      <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        泥嚎 \(@^0^@)/
-      </h1>
-      <a
-        target="_blank"
-        href="/rss.xml"
-        class="inline-block"
-        aria-label="rss feed"
-        title="RSS Feed"
-      >
-        <IconRss
-          width={20}
-          height={20}
-          class="scale-125 stroke-accent stroke-3 rtl:-rotate-90"
-        />
-        <span class="sr-only">RSS Feed</span>
-      </a>
 
-      <p>欢迎来到这个小网站 OwQ</p>
-      <p>
-        如果这个网站对你有帮助，欢迎来 Github 给作者点一个免费的小心心 OwQ
-      </p>
-      {
-        // only display if at least one social link is enabled
-        SOCIALS.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">github 链接：</div>
-            <Socials />
+  <main id="main-content" data-layout="index" class="app-layout flex-1">
+    <!-- Hero: Nocturne Archive Frontispiece -->
+    <section
+      data-moonlight
+      class="relative overflow-hidden py-14 sm:py-20"
+    >
+      <div
+        data-moonlight-glow
+        aria-hidden="true"
+        class="pointer-events-none absolute -inset-24 opacity-0 transition-opacity duration-500"
+      ></div>
+
+      <div class="relative grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-8">
+        <div class="md:col-span-7">
+          <h1 class="font-serif text-4xl leading-[1.15] font-semibold tracking-tight text-foreground sm:text-5xl">
+            {SITE.title}
+          </h1>
+
+          <p class="mt-5 max-w-md text-base leading-relaxed text-foreground-muted sm:text-[1.05rem]">
+            不会说相声的厨子不是个好艺术家。记录随记、口述整理与学习探索。
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="/posts/"
+              class="archive-frame archive-frame-interactive inline-flex items-center gap-2 px-5 py-2.5 text-sm text-foreground hover:text-accent"
+            >
+              <Icon name="book-open" size={15} class="text-accent" />
+              <span>阅读随记</span>
+              <Icon name="arrow-right" size={14} class="opacity-75" />
+            </a>
+
+            <a
+              href="/about/"
+              class="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-sm text-foreground-muted transition-colors hover:border-border-strong hover:text-foreground"
+            >
+              <Icon name="feather" size={15} />
+              <span>关于</span>
+            </a>
+
+            <a
+              href="https://github.com/Harry-Linner/my-web-of-astro"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              title="GitHub"
+              class="inline-flex h-[42px] w-[42px] items-center justify-center border border-border text-foreground-muted transition-colors hover:border-accent hover:text-accent"
+            >
+              <Icon name="github" size={16} />
+            </a>
           </div>
-        )
-      }
+        </div>
 
-      <div class="mt-6 flex flex-wrap gap-3">
-        <LinkButton href="/blog/question-judge/">
-          QuestionJudge 测试页
-          <IconArrowRight class="inline-block rtl:-rotate-180" />
-        </LinkButton>
+        <!-- Celestial Dial Panel (MONOMOON + Rusty Lake motif) -->
+        <div class="md:col-span-5">
+          <div class="archive-frame mx-auto max-w-[280px] p-6 md:ml-auto md:mr-0">
+            <div class="relative flex items-center justify-center py-4">
+              <svg
+                viewBox="0 0 180 180"
+                class="h-40 w-40 text-accent"
+                aria-hidden="true"
+              >
+                <!-- Outer graduated ring -->
+                <circle
+                  cx="90"
+                  cy="90"
+                  r="82"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="0.75"
+                  stroke-opacity="0.35"
+                />
+                <circle
+                  cx="90"
+                  cy="90"
+                  r="68"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="0.75"
+                  stroke-dasharray="2 5"
+                  stroke-opacity="0.45"
+                />
+                <!-- Cardinal ticks -->
+                <line x1="90" y1="4" x2="90" y2="14" stroke="currentColor" stroke-width="1" stroke-opacity="0.65" />
+                <line x1="90" y1="166" x2="90" y2="176" stroke="currentColor" stroke-width="1" stroke-opacity="0.65" />
+                <line x1="4" y1="90" x2="14" y2="90" stroke="currentColor" stroke-width="1" stroke-opacity="0.65" />
+                <line x1="166" y1="90" x2="176" y2="90" stroke="currentColor" stroke-width="1" stroke-opacity="0.65" />
+                <!-- Diagonal orbit hairlines -->
+                <ellipse
+                  cx="90"
+                  cy="90"
+                  rx="74"
+                  ry="28"
+                  transform="rotate(-24 90 90)"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="0.6"
+                  stroke-opacity="0.25"
+                />
+                <!-- Diamond star points -->
+                <rect x="148" y="34" width="3.5" height="3.5" transform="rotate(45 149.75 35.75)" fill="currentColor" fill-opacity="0.75" />
+                <rect x="28" y="138" width="2.5" height="2.5" transform="rotate(45 29.25 139.25)" fill="currentColor" fill-opacity="0.5" />
+              </svg>
+
+              <div class="absolute inset-0 flex items-center justify-center">
+                <MoonPhase size={42} class="text-accent" />
+              </div>
+            </div>
+
+            <div class="mt-3 border-t border-border pt-3.5">
+              <dl class="tabular-meta grid grid-cols-2 gap-y-2 text-xs">
+                <dt class="text-foreground-muted">今夜月相</dt>
+                <dd class="text-right text-foreground">
+                  <MoonPhase size={0} showLabel class="justify-end text-accent" />
+                </dd>
+                <dt class="text-foreground-muted">观测日期</dt>
+                <dd class="text-right text-foreground">{todayLabel}</dd>
+                <dt class="text-foreground-muted">收录卷宗</dt>
+                <dd class="text-right text-foreground">{sortedPosts.length} 篇</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-b border-border": recentPosts.length > 0 },
-          ]}
+    <div class="ornament-divider my-2" aria-hidden="true">
+      <span class="h-1.5 w-1.5 rotate-45 bg-accent/70"></span>
+    </div>
+
+    <!-- Latest Entries -->
+    <section id="recent-posts" class="py-12">
+      <div class="mb-7 flex items-baseline justify-between gap-4">
+        <h2 class="font-serif text-2xl font-semibold tracking-tight text-foreground">
+          近期随记
+        </h2>
+        <a
+          href="/posts/"
+          class="inline-flex items-center gap-1.5 text-sm text-foreground-muted transition-colors hover:text-accent"
         >
-          <h2 class="text-2xl font-semibold tracking-wide">精选文章</h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
+          <span>全部文章</span>
+          <Icon name="arrow-right" size={14} />
+        </a>
+      </div>
 
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">最新文章</h2>
-          <ul>
-            {recentPosts.map(
-              (data, index) =>
-                index < SITE.postPerIndex && <Card variant="h3" {...data} />
+      {
+        sortedPosts.length > 0 ? (
+          <div class="space-y-6">
+            {leadPost && (
+              <ul>
+                <Card variant="h3" featured {...leadPost} />
+              </ul>
             )}
-          </ul>
-        </section>
-      )
-    }
 
-    <div class="my-8 text-center">
-      <LinkButton href="/posts/">
-        所有文章
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
+            {restPosts.length > 0 && (
+              <ul class="border-t border-border">
+                {restPosts.map(post => (
+                  <Card variant="h3" {...post} />
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : (
+          <div class="archive-frame p-8 text-center text-sm text-foreground-muted">
+            档案柜暂空，等待第一篇随记落笔。
+          </div>
+        )
+      }
+    </section>
+
+    <!-- Ongoing Explorations -->
+    <section id="directions" class="py-8">
+      <h2 class="mb-6 font-serif text-2xl font-semibold tracking-tight text-foreground">
+        正在探索
+      </h2>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div class="archive-frame p-6">
+          <div class="mb-3 flex items-center gap-2.5 text-accent">
+            <Icon name="compass" size={17} />
+            <h3 class="font-serif text-lg font-medium text-foreground">
+              新时代的学习模式
+            </h3>
+          </div>
+          <p class="text-sm leading-relaxed text-foreground-muted">
+            在完整知识树骨架与 Lab 驱动实践之间寻找平衡，探索 AI 辅助下的计算机课程自学路径。
+          </p>
+        </div>
+
+        <div class="archive-frame p-6">
+          <div class="mb-3 flex items-center gap-2.5 text-accent">
+            <Icon name="feather" size={17} />
+            <h3 class="font-serif text-lg font-medium text-foreground">
+              口述与随记档案
+            </h3>
+          </div>
+          <p class="text-sm leading-relaxed text-foreground-muted">
+            通过语音口述捕捉当下思考，经由整理与修葺沉淀为可长期回看的个人文本。
+          </p>
+        </div>
+      </div>
+    </section>
   </main>
-  <div class="mt-auto">
-    <div class="app-layout">
-      <VisitorCounter />
-    </div>
-    <Footer noMarginTop />
-  </div>
+
+  <Footer />
 </Layout>
 
 <script>
-  document.addEventListener("astro:page-load", () => {
+  function setupIndexPage() {
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
       ?.dataset?.layout;
     if (indexLayout) {
       sessionStorage.setItem("backUrl", "/");
     }
-  });
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const container = document.querySelector<HTMLElement>("[data-moonlight]");
+    const glow = container?.querySelector<HTMLElement>("[data-moonlight-glow]");
+    if (!container || !glow) return;
+
+    container.addEventListener("pointermove", e => {
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left + 96;
+      const y = e.clientY - rect.top + 96;
+      glow.style.background = `radial-gradient(320px circle at ${x}px ${y}px, var(--glow), transparent 70%)`;
+      glow.style.opacity = "1";
+    });
+
+    container.addEventListener("pointerleave", () => {
+      glow.style.opacity = "0";
+    });
+  }
+
+  setupIndexPage();
+  document.addEventListener("astro:page-load", setupIndexPage);
 </script>
