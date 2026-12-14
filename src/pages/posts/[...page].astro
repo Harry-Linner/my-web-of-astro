@@ -1,6 +1,6 @@
 ---
-import type { GetStaticPaths } from "astro";
-import { getCollection } from "astro:content";
+import type { GetStaticPaths, Page } from "astro";
+import { getCollection, type CollectionEntry } from "astro:content";
 import Main from "@/layouts/Main.astro";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
@@ -12,7 +12,27 @@ import { SITE } from "@/config";
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getCollection("blog", ({ data }) => !data.draft);
-  return paginate(getSortedPosts(posts), { pageSize: SITE.postPerPage });
+  const sorted = getSortedPosts(posts);
+  if (sorted.length === 0) {
+    const emptyPage: Page<CollectionEntry<"blog">> = {
+      data: [],
+      start: 0,
+      end: 0,
+      size: SITE.postPerPage,
+      total: 0,
+      currentPage: 1,
+      lastPage: 1,
+      url: {
+        current: "/posts/",
+        prev: undefined,
+        next: undefined,
+        first: undefined,
+        last: undefined,
+      },
+    };
+    return [{ params: { page: undefined }, props: { page: emptyPage } }];
+  }
+  return paginate(sorted, { pageSize: SITE.postPerPage });
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
@@ -21,9 +41,19 @@ const { page } = Astro.props;
 <Layout title={`随记 | ${SITE.title}`}>
   <Header />
   <Main pageTitle="随记">
-    <ul>
-      {page.data.map(data => <Card {...data} />)}
-    </ul>
+    {
+      page.data.length > 0 ? (
+        <ul>
+          {page.data.map(data => (
+            <Card {...data} />
+          ))}
+        </ul>
+      ) : (
+        <div class="archive-frame p-10 text-center text-sm text-foreground-muted">
+          档案柜暂空，等待第一篇随记落笔。
+        </div>
+      )
+    }
   </Main>
 
   <Pagination {page} />

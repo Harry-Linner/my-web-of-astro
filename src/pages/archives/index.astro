@@ -33,7 +33,13 @@ const months = [
 <Layout title={`归档 | ${SITE.title}`}>
   <Header />
   <Main pageTitle="归档">
-    <div class="space-y-12">
+    {
+      posts.length === 0 ? (
+        <div class="archive-frame p-10 text-center text-sm text-foreground-muted">
+          暂无公开归档。
+        </div>
+      ) : (
+        <div class="space-y-12">
       {
         Object.entries(
           getPostsByGroupCondition(posts, post =>
@@ -91,7 +97,9 @@ const months = [
             </section>
           ))
       }
-    </div>
+        </div>
+      )
+    }
   </Main>
   <Footer />
 </Layout>

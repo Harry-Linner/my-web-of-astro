@@ -15,9 +15,19 @@ const tags = getUniqueTags(posts);
 <Layout title={`标签 | ${SITE.title}`}>
   <Header />
   <Main pageTitle="标签">
-    <ul class="flex flex-wrap gap-3">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} size="lg" />)}
-    </ul>
+    {
+      tags.length > 0 ? (
+        <ul class="flex flex-wrap gap-3">
+          {tags.map(({ tag, tagName }) => (
+            <Tag {tag} {tagName} size="lg" />
+          ))}
+        </ul>
+      ) : (
+        <div class="archive-frame p-10 text-center text-sm text-foreground-muted">
+          暂无公开标签。
+        </div>
+      )
+    }
   </Main>
   <Footer />
 </Layout>
